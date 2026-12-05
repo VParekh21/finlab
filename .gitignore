@@ -1,0 +1,11 @@
+.env
+data/
+__pycache__/
+*.pyc
+.venv*/
+.DS_Store
+
+# private / local
+PORTFOLIO_PLAN.md
+.claude/
+.pytest_cache/

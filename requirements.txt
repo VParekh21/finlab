@@ -1,0 +1,30 @@
+# core
+streamlit>=1.40
+pandas>=2.2
+numpy>=1.26
+plotly>=5.24
+requests>=2.32
+python-dotenv>=1.0
+sqlalchemy>=2.0
+scipy>=1.13
+scikit-learn>=1.5
+beautifulsoup4>=4.12
+lxml>=5.0
+# 1 · bull vs bear
+anthropic>=0.75
+yfinance>=0.2.50
+# 2 · inflation
+pytesseract>=0.3.13
+pillow>=10.4
+# 3 · insiders  (PostgreSQL optional: set DATABASE_URL)
+psycopg[binary]>=3.2
+# 4 · mule rings  (Neo4j optional: set NEO4J_URI)
+networkx>=3.3
+torch>=2.4
+torch_geometric>=2.6
+neo4j>=5.24
+# 5 · stress
+openai-whisper>=20240930
+librosa>=0.10.2
+soundfile>=0.12
+transformers>=4.45
