@@ -53,7 +53,7 @@ def _analyze() -> None:
     else:
         max_min = None
         if not demo.available():
-            st.info("The synthetic demo needs macOS text-to-speech and ffmpeg.")
+            st.info("The synthetic demo needs text-to-speech (macOS say or espeak-ng) and ffmpeg.")
             return
         T.note("A 45-second fake call made with text-to-speech: a calm scripted opening, then a hedging, halting Q&A. It's for testing the pipeline only.")
     if not st.button("Analyze", type="primary"):
