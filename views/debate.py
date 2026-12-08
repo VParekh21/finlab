@@ -48,7 +48,7 @@ def render() -> None:
     mode = c2.selectbox("Engine", ["Claude (AI agents)", "Offline (rule-based)"], index=0 if ai else 1, disabled=not ai,
                         help=None if ai else "Add ANTHROPIC_API_KEY to .env to use Claude.")
     c3.markdown("<div style='height:28px'></div>", unsafe_allow_html=True)
-    go_btn = c3.button("Run debate", type="primary", use_container_width=True)
+    go_btn = c3.button("Run debate", type="primary", width="stretch")
     if not ai:
         T.note("No ANTHROPIC_API_KEY found, so the debaters are a rule-based engine arguing from the same evidence. Add a key to .env for Claude agents.")
     if not st.session_state.get("_www_checked"):
@@ -177,7 +177,7 @@ def _verdict(v: dict, integ: dict, mode: str) -> None:
 
 def _evidence(d: D.Dossier) -> None:
     st.dataframe(pd.DataFrame([f.__dict__ for f in d.facts]).rename(columns={"id": "ID", "label": "Fact", "value": "Value", "source": "Source"}),
-                 hide_index=True, use_container_width=True, height=380)
+                 hide_index=True, width="stretch", height=380)
     c1, c2 = st.columns(2)
     with c1:
         rev, ni = d.annual.get("revenue", {}), d.annual.get("net_income", {})
@@ -218,5 +218,5 @@ def _history() -> None:
             pass
     df["price now"] = df["ticker"].map(px_now)
     df["move since"] = (df["price now"] / df["price"] - 1).map(lambda x: T.pct(x))
-    st.dataframe(df[["created", "ticker", "name", "mode", "winner", "confidence", "price", "price now", "move since"]], hide_index=True, use_container_width=True)
+    st.dataframe(df[["created", "ticker", "name", "mode", "winner", "confidence", "price", "price now", "move since"]], hide_index=True, width="stretch")
     T.note("'Move since' lets you check later whether the winning side called it.")

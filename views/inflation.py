@@ -143,14 +143,14 @@ def _scan(items: pd.DataFrame) -> None:
         p = st.session_state[key]
         with st.expander(f"{fobj.name} · {p['store']} · {len(p['items'])} items", expanded=i == 0):
             c1, c2 = st.columns([1, 2])
-            c1.image(fobj.getvalue(), use_container_width=True)
+            c1.image(fobj.getvalue(), width="stretch")
             with c2:
                 d = st.date_input("Date", value=p["date"] or receipts.today(), key=key + "-d")
                 s = st.text_input("Store", value=p["store"], key=key + "-s")
                 df = pd.DataFrame(p["items"] or [{"name": "", "qty": 1.0, "unit_price": 0.0, "total": 0.0, "category": catalog.OTHER, "raw": ""}])
                 ed = st.data_editor(df[["name", "qty", "unit_price", "total", "category", "raw"]], num_rows="dynamic", key=key + "-e",
                                     column_config={"category": st.column_config.SelectboxColumn(options=list(catalog.CATEGORIES) + [catalog.OTHER])},
-                                    use_container_width=True, hide_index=True)
+                                    width="stretch", hide_index=True)
                 ok = p["total"] is None or abs(p["total"] - ed["total"].sum()) < 0.02
                 st.markdown(T.badge("totals match" if ok else f"items add to {ed['total'].sum():.2f}, receipt says {p['total']:.2f} · check lines",
                                     "up" if ok else "amber"), unsafe_allow_html=True)
@@ -166,7 +166,7 @@ def _basket(items: pd.DataFrame) -> None:
         st.caption("Nothing saved yet.")
         return
     T.note("Every saved line. Fix a name to merge two products, or a category to change which CPI series it's compared with.")
-    ed = st.data_editor(items, use_container_width=True, hide_index=True, num_rows="dynamic", height=420,
+    ed = st.data_editor(items, width="stretch", hide_index=True, num_rows="dynamic", height=420,
                         column_config={"category": st.column_config.SelectboxColumn(options=list(catalog.CATEGORIES) + [catalog.OTHER])})
     c1, c2, c3 = st.columns(3)
     if c1.button("Save edits", type="primary"):

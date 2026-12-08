@@ -276,7 +276,7 @@ def integrity(d: Dossier, debate: Debate) -> dict:
 
 
 def save(d: Dossier, debate: Debate) -> None:
-    e = db.engine("finlab")
+    e = db.visitor_engine("finlab")
     with e.begin() as c:
         c.execute(text("""CREATE TABLE IF NOT EXISTS debates (id INTEGER PRIMARY KEY AUTOINCREMENT, created TEXT, ticker TEXT, name TEXT,
                           mode TEXT, winner TEXT, confidence INTEGER, price REAL, payload TEXT)""") if e.dialect.name == "sqlite" else
@@ -289,7 +289,7 @@ def save(d: Dossier, debate: Debate) -> None:
 
 
 def history() -> list[dict]:
-    e = db.engine("finlab")
+    e = db.visitor_engine("finlab")
     try:
         with e.connect() as c:
             return [dict(r._mapping) for r in c.execute(text("SELECT id, created, ticker, name, mode, winner, confidence, price, payload FROM debates ORDER BY id DESC LIMIT 50"))]

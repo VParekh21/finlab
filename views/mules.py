@@ -99,7 +99,7 @@ def _results(P: dict) -> None:
     show = ev.copy()
     for c in ("PR-AUC", "precision", "recall", "F1", "rings caught"):
         show[c] = show[c].map(lambda v: f"{v:.1%}")
-    st.dataframe(show, hide_index=True, use_container_width=True)
+    st.dataframe(show, hide_index=True, width="stretch")
     a, b = ev.iloc[0], ev.iloc[2]
     T.note(f"Looking at one payment at a time catches {a['recall']:.0%} of mules at {a['precision']:.0%} precision. "
            f"Looking at the network, the GNN catches {b['recall']:.0%} at {b['precision']:.0%} precision. "
@@ -116,7 +116,7 @@ def _breakdown(P: dict) -> None:
     show = b.copy()
     for c in names.values():
         show[c] = show[c].map(lambda v: f"{v:.0%}")
-    st.dataframe(show, use_container_width=True, column_config={"mules": st.column_config.NumberColumn("held-out mules")})
+    st.dataframe(show, width="stretch", column_config={"mules": st.column_config.NumberColumn("held-out mules")})
     if P["L"].key == "india":
         l1 = b[b.index.str.startswith("L1")]
         rest = b[b.index.str.startswith(("L2", "L3"))]
@@ -170,7 +170,7 @@ def _rings(P: dict) -> None:
     show.insert(0, "ring", [f"R{i + 1}" for i in range(len(d))])
     show["precision"] = (show["true mules"] / show["size"]).map("{:.0%}".format)
     cur = P["L"].cur
-    st.dataframe(show.drop(columns=["matches ring"]), hide_index=True, use_container_width=True,
+    st.dataframe(show.drop(columns=["matches ring"]), hide_index=True, width="stretch",
                  column_config={"money in": st.column_config.NumberColumn(format=f"{cur}%,.0f"), "moved inside": st.column_config.NumberColumn(format=f"{cur}%,.0f"),
                                 "cashed out": st.column_config.NumberColumn(format=f"{cur}%,.0f"),
                                 "median hold (h)": st.column_config.NumberColumn(format="%.1f")})
@@ -180,7 +180,7 @@ def _rings(P: dict) -> None:
     m = P["tx"][P["tx"]["src"].isin(P["rings"][i]) | P["tx"]["dst"].isin(P["rings"][i])].sort_values("ts")
     kinds = P["acc"].set_index("account")["kind"]
     m = m[m["fraud"] == 1].head(200).assign(to_kind=lambda d: d["dst"].map(kinds))
-    st.dataframe(m, hide_index=True, use_container_width=True, height=240,
+    st.dataframe(m, hide_index=True, width="stretch", height=240,
                  column_config={"amount": st.column_config.NumberColumn(format=f"{cur}%,.2f"), "to_kind": "paid to"})
 
 
@@ -232,4 +232,4 @@ def _upload_mode(up, region: str) -> None:
         T.fig(_ring_fig(U, U["rings"][i], f"G{i + 1}"), 460)
     top = U["f"].assign(score=U["scores"]).sort_values("score", ascending=False).head(50)
     top.insert(0, "account", U["acc"].set_index("account").loc[top.index, "label"])
-    st.dataframe(top, use_container_width=True)
+    st.dataframe(top, width="stretch")

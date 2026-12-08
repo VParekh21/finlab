@@ -11,7 +11,8 @@ from sqlalchemy import text
 
 from core import db, market
 
-E = db.engine("stress", url_env="STRESS_DATABASE_URL")
+def E():
+    return db.visitor_engine("stress", url_env="STRESS_DATABASE_URL")
 
 
 def reaction(ticker: str, call_date: date, timing: str) -> dict:
@@ -40,7 +41,7 @@ def reaction(ticker: str, call_date: date, timing: str) -> dict:
 
 
 def save(row: dict) -> None:
-    with E.begin() as c:
+    with E().begin() as c:
         c.execute(text("""CREATE TABLE IF NOT EXISTS calls (created TEXT, title TEXT, ticker TEXT, call_date TEXT, timing TEXT,
                           stress REAL, stress_prepared REAL, stress_qa REAL, ret1 REAL, ex1 REAL, ret5 REAL, ex5 REAL, minutes REAL, mode TEXT, detail TEXT)"""))
         c.execute(text("""INSERT INTO calls VALUES (:created, :title, :ticker, :call_date, :timing, :stress, :stress_prepared, :stress_qa,
@@ -52,7 +53,7 @@ def save(row: dict) -> None:
 
 def calls() -> pd.DataFrame:
     try:
-        return pd.read_sql("SELECT * FROM calls ORDER BY call_date", E)
+        return pd.read_sql("SELECT * FROM calls ORDER BY call_date", E())
     except Exception:
         return pd.DataFrame()
 

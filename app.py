@@ -26,13 +26,12 @@ def home() -> None:
     cols = st.columns(3)
     for i, (slug, n, title, sub, _) in enumerate(APPS):
         with cols[i % 3]:
-            st.markdown(f'<a class="fl-app" href="/{slug}" target="_self"><span class="n">{n}</span><span class="t">{T.e(title)}</span>'
+            st.markdown(f'<a class="fl-app" href="{slug}" target="_self"><span class="n">{n}</span><span class="t">{T.e(title)}</span>'
                         f'<span class="s">{T.e(sub)}</span></a>', unsafe_allow_html=True)
             st.write("")
     with cols[2]:
-        st.markdown('<div class="fl-app" style="border-style:dashed"><span class="n">ABOUT</span><span class="t">Built by Vivaan Parekh</span>'
-                    '<span class="s">Grade 9 student in Mumbai building at the edge of finance and software. '
-                    'Every project here is open source and documents what didn\'t work, too.</span></div>', unsafe_allow_html=True)
+        st.markdown('<div class="fl-app" style="border-style:dashed"><span class="n">ABOUT</span><span class="t">How to use</span>'
+                    '<span class="s">Open a project, then try its built-in example before using your own file. Every project here is open source and documents what didn\'t work, too. Nothing you upload is kept after you close the page.</span></div>', unsafe_allow_html=True)
 
 
 def page(slug: str):

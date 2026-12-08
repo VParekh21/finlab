@@ -148,7 +148,7 @@ def _show(r: dict) -> None:
                         unsafe_allow_html=True)
     with st.expander("Full transcript with scores"):
         cols = [c for c in ["start", "text", "stress", "negative", "hedges_per_100w", "fillers_per_100w", "pitch_hz", "pitch_cv", "pause_ratio", "words_per_sec"] if c in d]
-        st.dataframe(d[cols], hide_index=True, use_container_width=True)
+        st.dataframe(d[cols], hide_index=True, width="stretch")
 
 
 def _study() -> None:
@@ -182,4 +182,4 @@ def _study() -> None:
         f.add_hline(y=0, line_color=T.C["line2"])
         f.update_layout(title="Stress vs what the stock did next", xaxis_title="stress score", yaxis_title="% vs SPY", showlegend=False)
         T.fig(f, 360)
-    st.dataframe(df.drop(columns=["detail"]), hide_index=True, use_container_width=True)
+    st.dataframe(df.drop(columns=["detail"]), hide_index=True, width="stretch")

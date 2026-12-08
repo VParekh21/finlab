@@ -223,4 +223,4 @@ def money(x, digits: int = 1, cur: str = "$") -> str:
 
 def fig(f: go.Figure, height: int = 360) -> None:
     f.update_layout(height=height, template="finlab")
-    st.plotly_chart(f, use_container_width=True, config={"displayModeBar": False})
+    st.plotly_chart(f, width="stretch", config={"displayModeBar": False})

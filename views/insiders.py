@@ -6,7 +6,7 @@ import streamlit as st
 
 from core import db, sec
 from core import theme as T
-from projects.insiders import alerts, backtest, clusters, data
+from projects.insiders import alerts, backtest, clusters, data, example
 
 
 @st.cache_data(ttl=600, show_spinner=False)
@@ -21,6 +21,15 @@ def render() -> None:
              ["SEC EDGAR Form 4", "pandas", "PostgreSQL / SQLite", "yfinance", "Streamlit"])
     ver = st.session_state.setdefault("ins_ver", 0)
     tr = _trades(ver)
+    demo = bool(st.session_state.get("ins_example"))
+    if demo:
+        tr = example.trades()
+        tr["trade_date"] = pd.to_datetime(tr["trade_date"]).dt.date
+        tr["filing_date"] = pd.to_datetime(tr["filing_date"]).dt.date
+        st.warning("Example data: every company, person and trade on this page is invented to show how the radar works.")
+        if st.button("Leave the example"):
+            st.session_state["ins_example"] = False
+            st.rerun()
     with st.expander("Detection settings", expanded=False):
         c1, c2, c3, c4 = st.columns(4)
         p = clusters.Params(window_days=c1.slider("Max gap between buys (days)", 3, 45, 14), min_insiders=c2.slider("Min insiders", 2, 6, 3),
@@ -31,14 +40,20 @@ def render() -> None:
         _data_tab(tr)
     if tr.empty:
         with t_radar:
-            st.markdown('<div class="fl-panel"><h4>No insider data yet</h4><div class="fl-muted">Open the Data tab and load a quarter of SEC '
-                        'insider filings (about 30 seconds), or scan the last few days of Form 4s.</div></div>', unsafe_allow_html=True)
+            st.markdown('<div class="fl-panel"><h4>No insider data yet</h4><div class="fl-muted">Try the radar on invented example '
+                        'trades, or open the Data tab to load real SEC filings.</div></div>', unsafe_allow_html=True)
+            if st.button("Try with example data", type="primary"):
+                st.session_state["ins_example"] = True
+                st.rerun()
         return
     cl = clusters.find(tr, p)
     with t_radar:
         _radar(tr, cl)
     with t_bt:
-        _backtest(cl)
+        if demo:
+            T.note("The backtest needs real companies and prices, so it is off while you're looking at the example.")
+        else:
+            _backtest(cl)
     with t_co:
         _company(tr, cl)
 
@@ -64,12 +79,12 @@ def _radar(tr: pd.DataFrame, cl: pd.DataFrame) -> None:
                         f'<b>{T.e(r.ticker or "—")} · {T.e(r.issuer)}</b><span class="mono fl-amber">score {r.score:.0f}</span></div>'
                         f'<div class="mono fl-muted" style="font-size:.8rem;margin:4px 0">{r.insiders} insiders · {T.money(r.total_value)} · {r.start} → {r.end} · filed {r.signal_date}'
                         f'{" · C-suite" if r.c_suite else ""}</div><div style="font-size:.85rem">{T.e(r.who)}</div></div>', unsafe_allow_html=True)
-        new = alerts.unsent(fresh)
+        new = fresh.head(0) if st.session_state.get("ins_example") else alerts.unsent(fresh)
         if len(new) and st.button(f"Mark {len(new)} as alerted" + (" and post to webhook" if alerts.env("ALERT_WEBHOOK_URL") else "")):
             st.success(f"Sent {alerts.send(new)} alerts.")
     st.markdown("#### All clusters")
     show = cl[["signal_date", "ticker", "issuer", "insiders", "c_suite", "total_value", "avg_price", "score", "start", "end", "who"]].copy()
-    st.dataframe(show, hide_index=True, use_container_width=True, height=380,
+    st.dataframe(show, hide_index=True, width="stretch", height=380,
                  column_config={"total_value": st.column_config.NumberColumn("total $", format="$%,.0f"),
                                 "avg_price": st.column_config.NumberColumn(format="$%.2f"),
                                 "score": st.column_config.ProgressColumn(min_value=0, max_value=100, format="%.0f")})
@@ -110,7 +125,7 @@ def _backtest(cl: pd.DataFrame) -> None:
     T.fig(f, 340)
     T.note("Read the t-stat honestly: below ~2 the average could easily be luck. Small samples (one quarter) prove nothing either way.")
     st.dataframe(bt[["signal_date", "ticker", "insiders", "score", "total_value", "ret 1 month", "excess 1 month", "ret 3 months", "excess 3 months"]],
-                 hide_index=True, use_container_width=True)
+                 hide_index=True, width="stretch")
 
 
 def _company(tr: pd.DataFrame, cl: pd.DataFrame) -> None:
@@ -123,6 +138,8 @@ def _company(tr: pd.DataFrame, cl: pd.DataFrame) -> None:
     from core import market
 
     try:
+        if st.session_state.get("ins_example"):
+            raise LookupError("no prices for invented companies")
         h = market.history(t.replace(".", "-"), pd.to_datetime(g["trade_date"]).min() - pd.Timedelta(days=30))
     except Exception:
         h = pd.DataFrame()
@@ -137,7 +154,7 @@ def _company(tr: pd.DataFrame, cl: pd.DataFrame) -> None:
     f.update_layout(title=f"{t}: insider trades on the price chart (marker size = $ value)")
     T.fig(f, 360)
     st.dataframe(g[["trade_date", "filing_date", "owner_name", "title", "relationship", "code", "shares", "price", "owned_after"]].iloc[::-1],
-                 hide_index=True, use_container_width=True)
+                 hide_index=True, width="stretch")
 
 
 def _data_tab(tr: pd.DataFrame) -> None:
@@ -147,7 +164,8 @@ def _data_tab(tr: pd.DataFrame) -> None:
         st.session_state["_www_ok"] = sec.www_ok()
         st.session_state["_www_checked"] = True
     if not st.session_state["_www_ok"]:
-        st.error("SEC's filing server needs a contact address. Add SEC_USER_AGENT=\"Your Name your@email.com\" to finlab/.env and restart.")
+        st.info("Live SEC downloads are switched off on this copy: SEC requires every app to give a contact address. "
+                "If you run FinLab yourself, set SEC_USER_AGENT=\"Your Name your@email.com\" and restart.")
         return
     c1, c2 = st.columns(2)
     with c1:
