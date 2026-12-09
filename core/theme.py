@@ -141,14 +141,10 @@ def inject() -> None:
     _register_plotly()
 
 
-def _register_plotly() -> None:
-    if "finlab" in pio.templates:
-        pio.templates.default = "finlab"
-        return
-    t = go.layout.Template()
+def _base_layout() -> dict:
     axis = dict(gridcolor="#151c25", zerolinecolor=C["line2"], linecolor=C["line"], tickfont=dict(family="JetBrains Mono", size=11, color=C["muted"]),
                 title=dict(font=dict(family="Inter", size=12, color=C["muted"])))
-    t.layout = go.Layout(
+    return dict(
         paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)",
         font=dict(family="Inter", color=C["text"], size=12), colorway=SERIES,
         xaxis=axis, yaxis=axis, margin=dict(l=10, r=10, t=40, b=10),
@@ -156,8 +152,16 @@ def _register_plotly() -> None:
         hoverlabel=dict(bgcolor=C["panel2"], bordercolor=C["line2"], font=dict(family="JetBrains Mono", color=C["text"])),
         title=dict(font=dict(size=13, color=C["text"]), x=0, xanchor="left"),
     )
-    pio.templates["finlab"] = t
-    pio.templates.default = "finlab"
+
+
+def _register_plotly() -> None:
+    """Make the look the default for every chart. Some plotly versions refuse the template; fig() then applies it directly."""
+    try:
+        if "finlab" not in pio.templates:
+            pio.templates["finlab"] = go.layout.Template(layout=go.Layout(**_base_layout()))
+        pio.templates.default = "finlab"
+    except Exception:
+        pio.templates.default = "plotly"
 
 
 def e(x) -> str:
@@ -222,5 +226,12 @@ def money(x, digits: int = 1, cur: str = "$") -> str:
 
 
 def fig(f: go.Figure, height: int = 360) -> None:
-    f.update_layout(height=height, template="finlab")
+    try:
+        f.update_layout(height=height, template="finlab")
+    except Exception:
+        # Same look without a registered template: the figure's own settings win over the defaults.
+        merged = go.Layout(**_base_layout())
+        merged.update(f.layout.to_plotly_json())
+        f.layout = merged
+        f.update_layout(height=height)
     st.plotly_chart(f, width="stretch", config={"displayModeBar": False})
