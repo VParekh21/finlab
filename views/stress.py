@@ -10,7 +10,7 @@ import plotly.graph_objects as go
 import streamlit as st
 
 from core import theme as T
-from core.config import DATA
+from core.config import CLOUD, DATA
 from projects.stress import demo, language, score, study, voice
 
 
@@ -37,12 +37,14 @@ def _analyze() -> None:
     ticker = c1.text_input("Ticker", "" if src == "Synthetic demo call" else "").strip().upper()
     call_date = c2.date_input("Call date", date.today() - timedelta(days=14))
     timing = c3.selectbox("Call time", ["after close", "before open", "during market"])
-    model = c4.selectbox("Whisper model", ["base", "tiny", "small"], help="tiny is fastest; small is most accurate")
+    model = c4.selectbox("Whisper model", ["tiny", "base"] if CLOUD else ["base", "tiny", "small"],
+                         help="tiny is fastest; base is more accurate" + ("" if CLOUD else "; small is most accurate"))
     title = st.text_input("Label", f"{ticker or 'Call'} {call_date:%b %Y}")
     audio_path, text = None, None
     if src == "Upload audio":
         up = st.file_uploader("Call recording", type=["mp3", "wav", "m4a", "mp4", "aac", "flac", "ogg", "webm"])
-        max_min = st.slider("Analyse the first N minutes", 5, 120, 30)
+        max_min = st.slider("Analyse the first N minutes", 5, 15 if CLOUD else 120, 10 if CLOUD else 30,
+                            help="The free online version is capped at 15 minutes; run it on your own computer for whole calls." if CLOUD else None)
         if up:
             p = Path(tempfile.mkdtemp()) / up.name
             p.write_bytes(up.getvalue())

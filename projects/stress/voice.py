@@ -5,10 +5,11 @@ faster or more halting speech, more pauses. None is a lie detector; together the
 """
 from __future__ import annotations
 
-from functools import lru_cache
 
 import numpy as np
 import pandas as pd
+
+from core.heavy import one_at_a_time
 
 SR = 16000
 
@@ -20,7 +21,7 @@ def load(path: str, max_minutes: float | None = None) -> np.ndarray:
     return y
 
 
-@lru_cache(maxsize=2)
+@one_at_a_time
 def _whisper(size: str):
     import whisper
 

@@ -5,9 +5,11 @@ Hedging words follow the spirit of the Loughran-McDonald 'uncertainty' list used
 from __future__ import annotations
 
 import re
-from functools import lru_cache
 
 import pandas as pd
+
+from core.config import CLOUD
+from core.heavy import one_at_a_time
 
 HEDGES = ["approximately", "around", "roughly", "maybe", "perhaps", "possibly", "probably", "might", "could", "may", "uncertain",
           "uncertainty", "unclear", "depend", "depends", "depending", "believe", "hope", "hopefully", "somewhat", "relatively", "fairly",
@@ -28,11 +30,12 @@ def _count(text: str, terms: list[str]) -> int:
     return n
 
 
-@lru_cache(maxsize=1)
+@one_at_a_time
 def _finbert():
     from transformers import pipeline
 
-    return pipeline("text-classification", model="ProsusAI/finbert", top_k=None, truncation=True, max_length=256)
+    return pipeline("text-classification", model="ProsusAI/finbert", top_k=None, truncation=True, max_length=256,
+                    device="cpu" if CLOUD else None)
 
 
 def tone(texts: list[str]) -> tuple[pd.DataFrame, str]:

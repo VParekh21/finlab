@@ -7,10 +7,16 @@ import plotly.graph_objects as go
 import streamlit as st
 
 from core import theme as T
+from core.config import CLOUD
+from core.heavy import one_at_a_time
 from projects.mules import features, models, neo4j_export, rings, simulate
 
 
-@st.cache_resource(show_spinner=False, max_entries=4)
+# On the free cloud the simulated network shares the one-large-thing-in-memory slot with Whisper and FinBERT (core/heavy.py).
+_keep = one_at_a_time if CLOUD else st.cache_resource(show_spinner=False, max_entries=2)
+
+
+@_keep
 def _pipeline(region: str, n_people: int, n_rings: int, seed: int) -> dict:
     L = simulate.LOCALES[region]
     acc, tx = simulate.simulate(simulate.SimParams(n_people=n_people, n_rings=n_rings, seed=seed, region=region))
@@ -55,7 +61,7 @@ def render() -> None:
                                   format_func=lambda k: simulate.LOCALES[k].label, key="mule_region") or "india"
     with st.expander("Simulation & data", expanded=False):
         c1, c2, c3 = st.columns(3)
-        n_people = c1.select_slider("People in the network", [1000, 2000, 3000, 5000], 3000)
+        n_people = c1.select_slider("People in the network", [1000, 2000, 3000] if CLOUD else [1000, 2000, 3000, 5000], 3000)
         n_rings = c2.slider("Hidden mule rings", 4, 30, 14)
         seed = c3.number_input("Random seed", 0, 999, 11)
         up = st.file_uploader("Or score your own payments CSV (columns: src, dst, amount, timestamp)", type="csv")

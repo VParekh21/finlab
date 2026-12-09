@@ -19,6 +19,10 @@ def env(name: str, default: str = "") -> str:
     return os.getenv(name, default).strip()
 
 
+# Running on Streamlit Community Cloud (repo mounted under /mount/src), or FINLAB_CLOUD=1 to test the same limits locally.
+CLOUD = str(ROOT).startswith("/mount/src") or env("FINLAB_CLOUD") == "1"
+
+
 # SEC asks every automated client to identify itself with a name and a contact address.
 # Put your own in .env as SEC_USER_AGENT="Your Name your@email.com".
 SEC_USER_AGENT = env("SEC_USER_AGENT", "FinLab research app (personal project)")

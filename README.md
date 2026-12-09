@@ -3,6 +3,10 @@
 Five finance + machine-learning projects in one dark, terminal-style Streamlit app. Each one uses real public data
 or a documented simulation, and each reports honestly whether its signal works.
 
+| Home | Mule Ring Detector (India / UPI) | Earnings Call Stress |
+|---|---|---|
+| ![FinLab home](docs/screenshots/home.jpg) | ![Graph neural network vs single-payment checks](docs/screenshots/mule-ring-detector.jpg) | ![Stress score of a demo call](docs/screenshots/earnings-call-stress.jpg) |
+
 | # | Project | Question it answers | Stack |
 |---|---------|--------------------|-------|
 | 01 | **Bull vs. Bear** | Can two AI analysts argue a stock from its filings, without making numbers up? | SEC EDGAR XBRL + 10-K text, Claude, yfinance |
@@ -29,6 +33,14 @@ Everything works without keys. Optional settings in `.env`:
 - `ALERT_WEBHOOK_URL`: post new insider clusters to Discord or Slack.
 - `NEO4J_URI` / `NEO4J_USER` / `NEO4J_PASSWORD`: push the mule graph to Neo4j.
 - `BLS_API_KEY`: higher BLS rate limits.
+
+
+## Host it free (Streamlit Community Cloud)
+
+Sign in at [share.streamlit.io](https://share.streamlit.io) with GitHub → **Create app** → this repo, branch `main`, file `app.py`.
+`requirements.txt` and `packages.txt` are picked up automatically (CPU-only PyTorch for Python 3.12 or 3.13).
+The free tier has about 1 GB of memory, so online the app keeps one large model in memory at a time (`core/heavy.py`)
+and caps the heaviest settings (Whisper tiny/base, 15 minutes of audio, networks up to 3,000 people).
 
 Daily insider alerts without opening the app: `python -m projects.insiders.cli scan --days 2` (cron / launchd).
 

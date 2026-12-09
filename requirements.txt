@@ -20,9 +20,10 @@ pillow>=10.4
 psycopg[binary]>=3.2
 # 4 · mule rings  (Neo4j optional: set NEO4J_URI)
 networkx>=3.3
-# On Linux hosts use the small CPU-only builds (the default download is several GB of GPU code). Needs Python 3.12.
-torch @ https://download.pytorch.org/whl/cpu/torch-2.14.0%2Bcpu-cp312-cp312-manylinux_2_28_x86_64.whl ; sys_platform == "linux"
-torch>=2.4 ; sys_platform != "linux"
+# On Linux hosts (e.g. Streamlit Community Cloud) use the small CPU-only builds; the default download is several GB of GPU code.
+torch @ https://download.pytorch.org/whl/cpu/torch-2.14.0%2Bcpu-cp312-cp312-manylinux_2_28_x86_64.whl ; sys_platform == "linux" and platform_machine == "x86_64" and python_version == "3.12"
+torch @ https://download.pytorch.org/whl/cpu/torch-2.14.0%2Bcpu-cp313-cp313-manylinux_2_28_x86_64.whl ; sys_platform == "linux" and platform_machine == "x86_64" and python_version == "3.13"
+torch>=2.4 ; sys_platform != "linux" or platform_machine != "x86_64" or python_version not in "3.12 3.13"
 torch_geometric>=2.6
 neo4j>=5.24
 # 5 · stress
